@@ -1,39 +1,88 @@
--- ============================================
--- BASE DE DATOS: petcare_db
--- TEMA: Servicio para mascotas - Adopciones
--- ============================================
+-- ============================================================
+--  PetCare Database - SQL Server
+--  Proyecto: S09_M09_fe_NinahuancaMaria
+-- ============================================================
 
--- 1. Crear la base de datos
-CREATE DATABASE petcare_db;
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'petcare_db')
+BEGIN
+    CREATE DATABASE petcare_db;
+END
 GO
 
 USE petcare_db;
 GO
 
--- 2. Crear tabla principal
-CREATE TABLE mascotas (
-  id          INT PRIMARY KEY IDENTITY(1,1),
-  nombre      VARCHAR(100)  NOT NULL,
-  especie     VARCHAR(50)   NOT NULL,
-  raza        VARCHAR(100)  NOT NULL,
-  edad        INT           NOT NULL,
-  descripcion VARCHAR(255)  NOT NULL,
-  estado      VARCHAR(50)   NOT NULL DEFAULT 'Disponible'
+-- ============================================================
+--  TABLA: mascotas
+-- ============================================================
+IF OBJECT_ID('dbo.mascotas', 'U') IS NOT NULL
+    DROP TABLE dbo.mascotas;
+GO
+
+CREATE TABLE dbo.mascotas (
+    id          INT IDENTITY(1,1)   PRIMARY KEY,
+    nombre      NVARCHAR(100)       NOT NULL,
+    especie     NVARCHAR(50)        NOT NULL,
+    raza        NVARCHAR(100)       NOT NULL,
+    edad        INT                 NOT NULL CHECK (edad >= 0 AND edad <= 30),
+    descripcion NVARCHAR(500)       NOT NULL,
+    estado      NVARCHAR(50)        NOT NULL
+                                    DEFAULT 'Disponible'
+                                    CHECK (estado IN ('Disponible', 'En proceso', 'Adoptado')),
+    created_at  DATETIME2           DEFAULT GETDATE(),
+    updated_at  DATETIME2           DEFAULT GETDATE()
 );
 GO
 
--- 3. Insertar datos de prueba
-INSERT INTO mascotas (nombre, especie, raza, edad, descripcion, estado) VALUES
-('Firulais',  'Perro', 'Labrador',       3, 'Muy jugueton y cariñoso, le encanta correr.',    'Disponible'),
-('Michi',     'Gato',  'Siamés',         2, 'Tranquilo y limpio, ideal para departamento.',   'Disponible'),
-('Rocky',     'Perro', 'Bulldog',        5, 'Adulto tranquilo, perfecto para familias.',       'En proceso'),
-('Luna',      'Gato',  'Angora',         1, 'Pequeña y juguetona, busca un hogar cálido.',    'Disponible'),
-('Toby',      'Perro', 'Golden Retriever',4,'Amigable con niños y otros animales.',            'Adoptado'),
-('Nala',      'Perro', 'Husky',          2, 'Activa y llena de energía, necesita espacio.',   'Disponible'),
-('Pelusa',    'Gato',  'Persa',          3, 'Cariñosa y tranquila, ama los mimos.',           'En proceso'),
-('Max',       'Perro', 'Pastor Alemán',  6, 'Obediente y protector, ya está entrenado.',      'Disponible');
+-- ============================================================
+--  TABLA: contactos
+-- ============================================================
+IF OBJECT_ID('dbo.contactos', 'U') IS NOT NULL
+    DROP TABLE dbo.contactos;
 GO
 
--- 4. Verificar datos insertados
-SELECT * FROM mascotas;
+CREATE TABLE dbo.contactos (
+    id          INT IDENTITY(1,1)   PRIMARY KEY,
+    nombre      NVARCHAR(150)       NOT NULL,
+    email       NVARCHAR(200)       NOT NULL,
+    telefono    NVARCHAR(20)        NULL,
+    mascota     NVARCHAR(100)       NULL,
+    servicio    NVARCHAR(100)       NULL,
+    mensaje     NVARCHAR(1000)      NOT NULL,
+    created_at  DATETIME2           DEFAULT GETDATE()
+);
 GO
+
+-- ============================================================
+--  DATOS DE PRUEBA: mascotas
+-- ============================================================
+INSERT INTO dbo.mascotas (nombre, especie, raza, edad, descripcion, estado) VALUES
+('Firulais',  'Perro',  'Labrador Retriever', 3,  'Muy juguetón y cariñoso, le encanta correr en el parque.',          'Disponible'),
+('Michi',     'Gato',   'Siamés',             2,  'Tranquilo y curioso, ideal para departamentos.',                    'Disponible'),
+('Pelusa',    'Conejo', 'Angora',             1,  'Suave y dócil, perfecto para niños.',                               'En proceso'),
+('Rocky',     'Perro',  'Bulldog Francés',    4,  'Leal y protector, se lleva bien con otros animales.',               'Adoptado'),
+('Nala',      'Gato',   'Persa',              5,  'Elegante y tranquila, disfruta de los mimos.',                      'Disponible'),
+('Coco',      'Ave',    'Loro Amazónico',     6,  'Muy inteligente, puede aprender palabras y canciones.',             'Disponible'),
+('Toby',      'Perro',  'Golden Retriever',   2,  'Energético y amigable, ideal para familias con niños.',             'En proceso'),
+('Luna',      'Gato',   'Maine Coon',         3,  'Grande y afectuosa, le gusta explorar cada rincón de la casa.',     'Disponible');
+GO
+
+-- ============================================================
+--  DATOS DE PRUEBA: contactos
+-- ============================================================
+INSERT INTO dbo.contactos (nombre, email, telefono, mascota, servicio, mensaje) VALUES
+('María López',    'maria@email.com',   '+51 987 654 321', 'Firulais', 'Consulta Veterinaria', 'Quisiera agendar una consulta para mi perro.'),
+('Carlos Pérez',   'carlos@email.com',  '+51 912 345 678', NULL,       'Adopción',             'Me interesa adoptar un gato adulto.'),
+('Ana Torres',     'ana@email.com',     NULL,              'Michi',    'Peluquería & Spa',     'Necesito información sobre el servicio de grooming.');
+GO
+
+-- Verificación
+SELECT 'mascotas' AS tabla, COUNT(*) AS registros FROM dbo.mascotas
+UNION ALL
+SELECT 'contactos', COUNT(*) FROM dbo.contactos;
+GO
+
+
+
+select * from contactos;
+select * from mascotas
